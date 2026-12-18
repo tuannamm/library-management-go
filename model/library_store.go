@@ -3,6 +3,7 @@ package model
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"namntt/library-management-go/utils"
 )
@@ -44,7 +45,7 @@ func (library *Library) BorrowBook(bookID, borrowerID string) error {
 	}
 	book.Borrowed = true
 	library.Books[bookID] = book
-	library.Loans[id.String()] = Loan{ID: id.String(), BookID: bookID, BorrowerID: borrowerID}
+	library.Loans[id.String()] = Loan{ID: id.String(), BookID: bookID, BorrowerID: borrowerID, BorrowedAt: time.Now()}
 	return nil
 }
 
@@ -52,6 +53,7 @@ func (library *Library) ReturnBook(id string) error {
 	for loanID, loan := range library.Loans {
 		if loan.BookID == id && !loan.Returned {
 			loan.Returned = true
+			loan.ReturnedAt = time.Now()
 			library.Loans[loanID] = loan
 			book := library.Books[id]
 			book.Borrowed = false

@@ -1,5 +1,7 @@
 package model
 
+import "time"
+
 type Library struct {
 	Books     map[string]Book
 	Borrowers map[string]Borrower
@@ -31,4 +33,6 @@ type Loan struct {
 	BookID     string
 	BorrowerID string
 	Returned   bool
+	BorrowedAt time.Time
+	ReturnedAt time.Time
 }

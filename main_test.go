@@ -77,6 +77,10 @@ func TestLibraryWorkflow(t *testing.T) {
 	if strings.Count(string(output), "Da muon sach.") != 2 {
 		t.Error("expected book to be borrowed again after return")
 	}
+	if !regexp.MustCompile(`Ngay muon: \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2} \| Ngay tra: Chua tra`).Match(output) ||
+		!regexp.MustCompile(`Ngay muon: \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2} \| Ngay tra: \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}`).Match(output) {
+		t.Error("expected borrow history to show borrow and return times")
+	}
 	ids := make(map[string]bool)
 	for _, match := range regexp.MustCompile(`Luot muon ([0-9a-f-]+) \|`).FindAllStringSubmatch(string(output), -1) {
 		if _, err := uuid.Parse(match[1]); err != nil {

@@ -25,6 +25,13 @@ func TestBorrowAndReturn(t *testing.T) {
 	if err := library.BorrowBook(book.ID, borrower.ID); err != nil {
 		t.Fatal(err)
 	}
+	var loanID string
+	for id, loan := range library.Loans {
+		loanID = id
+		if loan.BorrowedAt.IsZero() || !loan.ReturnedAt.IsZero() {
+			t.Fatal("borrow must record a borrow time without a return time")
+		}
+	}
 	if err := library.BorrowBook(book.ID, borrower.ID); err == nil {
 		t.Fatal("expected already borrowed error")
 	}
@@ -33,6 +40,10 @@ func TestBorrowAndReturn(t *testing.T) {
 	}
 	if library.Books[book.ID].Borrowed {
 		t.Fatal("returned book remains borrowed")
+	}
+	loan := library.Loans[loanID]
+	if !loan.Returned || loan.ReturnedAt.IsZero() || loan.ReturnedAt.Before(loan.BorrowedAt) {
+		t.Fatal("return must record a return time after the borrow time")
 	}
 	if err := library.ReturnBook(book.ID); err == nil {
 		t.Fatal("expected already returned error")

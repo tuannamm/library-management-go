@@ -68,10 +68,12 @@ func ListBorrowHistory(library *model.Library) error {
 	}
 	for _, l := range library.Loans {
 		status := "Dang muon"
+		returnedAt := "Chua tra"
 		if l.Returned {
 			status = "Da tra"
+			returnedAt = l.ReturnedAt.Format("02/01/2006 15:04:05")
 		}
-		fmt.Printf("Luot muon %s | Sach %s | Nguoi muon %s | %s\n", l.ID, l.BookID, l.BorrowerID, status)
+		fmt.Printf("Luot muon %s | Sach %s | Nguoi muon %s | %s | Ngay muon: %s | Ngay tra: %s\n", l.ID, l.BookID, l.BorrowerID, status, l.BorrowedAt.Format("02/01/2006 15:04:05"), returnedAt)
 	}
 	return nil
 }
