@@ -52,3 +52,41 @@ func TestBorrowAndReturn(t *testing.T) {
 		t.Fatal("case-insensitive search failed")
 	}
 }
+
+func TestSearchBooks(t *testing.T) {
+	library := model.NewLibrary()
+	first, err := library.AddBook("The Go Language", "Alan Donovan")
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := library.AddBook("Learning Go", "Jon Bodner")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		query string
+		want  []string
+	}{
+		{"  LANGUAGE  ", []string{first.ID}},
+		{"  dOnOvAn  ", []string{first.ID}},
+		{"go", []string{first.ID, second.ID}},
+		{"missing", nil},
+		{"   ", nil},
+	} {
+		t.Run(tc.query, func(t *testing.T) {
+			found := library.SearchBooks(tc.query)
+			if len(found) != len(tc.want) {
+				t.Fatalf("got %d results, want %d", len(found), len(tc.want))
+			}
+			for _, book := range found {
+				matched := false
+				for _, id := range tc.want {
+					matched = matched || book.ID == id
+				}
+				if !matched {
+					t.Errorf("unexpected book %s", book.ID)
+				}
+			}
+		})
+	}
+}

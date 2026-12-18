@@ -65,7 +65,10 @@ func (library *Library) ReturnBook(id string) error {
 }
 
 func (library *Library) SearchBooks(query string) []Book {
-	query = strings.ToLower(query)
+	query = strings.ToLower(strings.TrimSpace(query))
+	if query == "" {
+		return nil
+	}
 	var found []Book
 	for _, book := range library.Books {
 		if strings.Contains(strings.ToLower(book.Title), query) || strings.Contains(strings.ToLower(book.Author), query) {
